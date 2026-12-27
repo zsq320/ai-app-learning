@@ -52,4 +52,9 @@ while True:
     text = input(f"请输入要{name}的内容：")
     answer = ask_llm(system_prompt,text)
     print("结果:",answer)
+
+    with open("history.txt","a",encoding="utf-8")as f:
+        f.write(f"[{name}]输入：{text}\n")
+        f.write(f"结果：{answer}\n\n")
+    print("已保存到history.txt")
     1
