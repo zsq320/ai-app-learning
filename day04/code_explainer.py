@@ -11,11 +11,11 @@ headers = {
     "content-Type": "application/json",
 }
 
-def ask_llm(question):
+def ask_llm(system_prompt,question):
     payload = {
         "model":"glm-4-flash",
         "messages":[
-            {"role":"system","content":"你是一个编程老师，用通俗语言解释代码，不超过150字"},
+            {"role":"system","content":system_prompt},
             {"role":"user","content":question},
         ],
     }
@@ -28,10 +28,28 @@ def ask_llm(question):
     except requests.exceptions.RequestException as e:
         return f"网络出错：{e}"
 
+
+#三个功能的人设字典，编号->(功能名，人设)
+tools = {
+    "1":("解释代码","你是一个编程老师，用通俗语言解释代码，不超过150字"),
+    "2":("翻译英文","你是一个翻译，只能输出译文，不要解释"),
+    "3":("总结文本","你是一个总结助手，用一句话总结用户给的文本"),
+}
+
+
 while True:
-    code = input("粘贴要解释的代码（输入退出结束)：")
-    if code == "退出":
+    print("\n===AI小工具===")
+    for key,(name,_) in tools.items():
+        print(f"{key}.{name}")
+    print("0.退出")
+    choice = input("请选择功能：")
+    if choice == "0":
         break
-    answer = ask_llm(f"请解释这段代码:\n{code}")
-    print("解释:",answer)
-    
+    if choice not in tools:
+        print("没有这个功能")
+        continue
+    name,system_prompt = tools[choice]
+    text = input(f"请输入要{name}的内容：")
+    answer = ask_llm(system_prompt,text)
+    print("结果:",answer)
+    1
