@@ -1,5 +1,6 @@
 import os
 import requests
+import json
 from dotenv import load_dotenv
 
 #读取 .env里的密钥
@@ -18,13 +19,25 @@ def ask_llm(system_prompt,question):
             {"role":"system","content":system_prompt},
             {"role":"user","content":question},
         ],
+        "stream":True,
     }
     try:
-        resp = requests.post(url,headers=headers,json=payload,timeout=30)
-        if resp.status_code == 200:
-            return resp.json()["choices"][0]["message"]["content"]
-        else:
-            return f"调用失败，状态码{resp.status_code}"
+        resp = requests.post(url,headers=headers,json=payload,timeout=30,stream=True)
+        if resp.status_code != 200:
+            return f"调用失败，状态码 {resp.status_code}"
+        full_text =""
+        for line in resp.iter_lines():
+            if not line:
+                continue
+            text = line.decode("utf-8")
+            if text == "data: [DONE]":
+                break
+            data = json.loads(text[6:])
+            piece = data["choices"][0]["delta"].get("content","")
+            print(piece,end="",flush=True)
+            full_text += piece
+        print()
+        return full_text
     except requests.exceptions.RequestException as e:
         return f"网络出错：{e}"
 
@@ -51,7 +64,7 @@ while True:
     name,system_prompt = tools[choice]
     text = input(f"请输入要{name}的内容：")
     answer = ask_llm(system_prompt,text)
-    print("结果:",answer)
+    
 
     with open("history.txt","a",encoding="utf-8")as f:
         f.write(f"[{name}]输入：{text}\n")
