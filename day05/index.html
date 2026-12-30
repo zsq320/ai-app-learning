@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AI小工具</title>
+</head>
+<body>
+<h2>AI小工具</h2>
+<select id="tool">
+    <option value="explain">解释代码</option>
+    <option value=""translate>翻译英文</option>
+    <option value=""summary>总结文本</option>
+</select>
+<br>
+<textarea id="text" rows="5" cols="50" placeholder="输入文本"></textarea>
+<br>
+<button onclick="send()">发送</button>
+<pre id="result"></pre>
+<script><!--JS代码区-->
+async function send(){
+    const tool = document.getElementById("tool").value;
+    const text = document.getElementById("text").value;
+    const resp = await fetch("http://127.0.0.1:8000/chat",{
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({tool: tool, text: text})
+    });
+    const data = await resp.json();
+    document.getElementById("result").textContent = data.answer || data.detail;
+}
+</script>
+</body>
+</html>
