@@ -13,7 +13,7 @@ def split_by_heading(text):  #按二级标题切断
     return sections     # 返回所有段
 
 
-with open("test_doc.md",encoding="utf-8") as f:     #打开测试文档
+with open("day06/test_doc.md",encoding="utf-8") as f:     #打开测试文档
     text = f.read()     # 读全部内容
 
 sections =  split_by_heading(text)     # 按标题切段
